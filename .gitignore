@@ -1,0 +1,10 @@
+build/*.bin
+build/*.iso
+build/isodir/
+*.o
+kernel/boot_images_generated.h
+build/bin2c
+build/*.frag
+build/embed_bbbd
+kernel/bbbd_builtin.c
+build/*.img

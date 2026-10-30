@@ -1,0 +1,4 @@
+print("Hello from Manjo on MiniOS!");
+fn fib(n) { if (n < 2) { return n; } return fib(n-1) + fib(n-2); }
+let i = 0;
+while (i < 10) { print("fib(" + str(i) + ") =", fib(i)); i = i + 1; }
