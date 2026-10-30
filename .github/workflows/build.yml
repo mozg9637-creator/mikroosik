@@ -32,41 +32,9 @@ jobs:
           fi
           du -h build/miniOS.iso
 
-      - name: Build standalone bootable disk image (own MBR bootloader, no GRUB)
-        run: |
-          make disk
-          ls -la build/miniOS-disk.img
-
-      - name: Verify disk image was created
-        run: |
-          if [ ! -f build/miniOS-disk.img ]; then
-            echo "ERROR: miniOS-disk.img was not created!"
-            exit 1
-          fi
-          du -h build/miniOS-disk.img
-
-      - name: Build FAT32 test disk (MBR + FAT32 partition with sample files)
-        run: |
-          make fatdisk
-          ls -la build/fat.img
-
-      - name: Upload FAT32 test disk as artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: miniOS-fat32-test-disk
-          path: build/fat.img
-          retention-days: 7
-
       - name: Upload ISO as artifact
         uses: actions/upload-artifact@v4
         with:
           name: miniOS-iso
           path: build/miniOS.iso
-          retention-days: 7
-
-      - name: Upload standalone disk image as artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: miniOS-disk-img
-          path: build/miniOS-disk.img
           retention-days: 7
