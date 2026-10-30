@@ -5,6 +5,9 @@ on:
     branches: [ main, master ]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -32,9 +35,12 @@ jobs:
           fi
           du -h build/miniOS.iso
 
-      - name: Upload ISO as artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: miniOS-iso
-          path: build/miniOS.iso
-          retention-days: 1
+      - name: Publish ISO as GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="build-${{ github.run_number }}"
+          gh release create "$TAG" build/miniOS.iso \
+            --title "MiniOS IMBA 1.0 (build ${{ github.run_number }})" \
+            --notes "Automated ISO build from commit ${{ github.sha }}." \
+            --target "${{ github.sha }}"
