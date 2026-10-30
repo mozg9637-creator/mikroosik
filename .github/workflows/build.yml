@@ -37,4 +37,4 @@ jobs:
         with:
           name: miniOS-iso
           path: build/miniOS.iso
-          retention-days: 7
+          retention-days: 1
