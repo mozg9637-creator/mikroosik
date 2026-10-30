@@ -3,7 +3,7 @@
 
 #define CALC_HIST_N     6
 #define CALC_HIST_LEN   24
-#define CALC_DIGITS_MAX 15
+#define CALC_DIGITS_MAX 9
 #define KEY_W           58
 #define KEY_H           40
 #define KEY_GAP         4
@@ -12,10 +12,10 @@
 #define HIST_X          268
 
 typedef struct {
-    int64_t acc;
-    int64_t cur;
-    int64_t lhs;
-    int64_t rhs;
+    int32_t acc;
+    int32_t cur;
+    int32_t lhs;
+    int32_t rhs;
     char    op;
     int     has_acc;
     int     typing;
@@ -41,11 +41,11 @@ static void str_append(char* dst, int* pos, int max, const char* src) {
     dst[*pos] = 0;
 }
 
-static void int_to_str(int64_t v, char* out, int max) {
-    char tmp[24];
+static void int_to_str(int32_t v, char* out, int max) {
+    char tmp[16];
     int i = 0, neg = v < 0;
-    uint64_t u = neg ? (uint64_t)(-(v + 1)) + 1 : (uint64_t)v;
-    do { tmp[i++] = '0' + (u % 10); u /= 10; } while (u > 0 && i < 22);
+    uint32_t u = neg ? (uint32_t)(-(v + 1)) + 1u : (uint32_t)v;
+    do { tmp[i++] = '0' + (u % 10); u /= 10; } while (u > 0 && i < 14);
     int pos = 0;
     if (neg) out[pos++] = '-';
     while (i > 0 && pos < max - 1) out[pos++] = tmp[--i];
@@ -65,7 +65,7 @@ static void history_push(const char* line) {
 }
 
 /* Returns 0 on error (division by zero, overflow). */
-static int eval_op(int64_t a, char op, int64_t b, int64_t* out) {
+static int eval_op(int32_t a, char op, int32_t b, int32_t* out) {
     switch (op) {
         case '+': return !__builtin_add_overflow(a, b, out);
         case '-': return !__builtin_sub_overflow(a, b, out);
@@ -102,7 +102,7 @@ static void press_backspace(void) {
 static void press_op(char op) {
     if (cs.error) return;
     if (cs.has_acc && cs.typing && cs.op) {
-        int64_t r;
+        int32_t r;
         if (!eval_op(cs.acc, cs.op, cs.cur, &r)) { cs.error = 1; return; }
         cs.acc = r;
     } else if (!cs.has_acc) {
@@ -117,7 +117,7 @@ static void press_op(char op) {
 static void press_equals(void) {
     if (cs.error || !cs.has_acc || !cs.op) return;
     if (!cs.typing) cs.cur = cs.acc;
-    int64_t r;
+    int32_t r;
     if (!eval_op(cs.acc, cs.op, cs.cur, &r)) { cs.error = 1; return; }
 
     char line[CALC_HIST_LEN];
@@ -159,7 +159,7 @@ void calc_handle_key(char c) {
 }
 
 static void display_text(char* out, int max) {
-    int64_t v = (cs.typing || !cs.has_acc) ? cs.cur : cs.acc;
+    int32_t v = (cs.typing || !cs.has_acc) ? cs.cur : cs.acc;
     int p = 0;
     if (cs.error) { out[0] = 0; str_append(out, &p, max, "Error"); return; }
     int_to_str(v, out, max);
